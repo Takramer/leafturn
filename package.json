@@ -1,0 +1,50 @@
+{
+  "name": "leafturn",
+  "version": "0.1.0",
+  "description": "A page turn that bends like paper and still behaves like a web page. WebGL2, about 10 KB gzip, no dependencies.",
+  "type": "module",
+  "main": "./dist/leafturn.js",
+  "module": "./dist/leafturn.js",
+  "types": "./dist/leafturn.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/leafturn.d.ts",
+      "default": "./dist/leafturn.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "esbuild src/leafturn.ts --bundle --format=esm --minify --target=es2020 --outfile=dist/leafturn.js --legal-comments=inline && tsc",
+    "check": "node test/check.mjs",
+    "bench": "node bench/bench.mjs"
+  },
+  "keywords": [
+    "page-turn",
+    "page-flip",
+    "flipbook",
+    "page-curl",
+    "book",
+    "webgl",
+    "webgl2",
+    "zine",
+    "magazine"
+  ],
+  "author": "Thomas Kramer (https://takramerdesigns.com)",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Takramer/leafturn.git"
+  },
+  "homepage": "https://takramer.github.io/leafturn/",
+  "bugs": "https://github.com/Takramer/leafturn/issues",
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "playwright": "^1.50.0",
+    "sharp": "^0.35.6",
+    "typescript": "^5.7.0"
+  }
+}

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="300" viewBox="0 0 720 300" font-family="Helvetica, Arial, sans-serif" font-size="15">
+  <rect width="720" height="300" fill="#F7F5F0"/>
+  <line x1="40" y1="230" x2="680" y2="230" stroke="#151515" stroke-width="2"/>
+  <line x1="40" y1="200" x2="40" y2="250" stroke="#151515" stroke-width="2"/>
+  <text x="40" y="275" fill="#5E5C57">spine</text>
+  <path d="M 40 230 L 400 230 A 70 70 0 0 0 400 90 L 200 90" stroke="#EF5714" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <circle cx="400" cy="160" r="70" fill="none" stroke="#151515" stroke-dasharray="6 6"/>
+  <line x1="400" y1="160" x2="470" y2="160" stroke="#151515"/>
+  <text x="428" y="152" fill="#151515" font-style="italic">R</text>
+  <line x1="400" y1="236" x2="400" y2="262" stroke="#151515"/>
+  <text x="408" y="258" fill="#5E5C57">fold line</text>
+  <text x="200" y="76" fill="#5E5C57">past the roll, the page lies back over itself</text>
+  <text x="140" y="218" fill="#5E5C57">flat: still your &lt;img&gt;</text>
+  <text x="490" y="218" fill="#5E5C57">uncovered: the next page</text>
+  <circle cx="200" cy="90" r="6" fill="#151515"/>
+  <text x="140" y="118" fill="#151515">the corner you hold</text>
+</svg>

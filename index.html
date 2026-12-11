@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>leafturn: a page turn that bends like paper</title>
+<meta name="description" content="A page turn for the web that bends like paper: WebGL2, about 10 KB gzip, keyboard and screen-reader ready, no dependencies.">
+<style>
+  :root { --paper: #F7F5F0; --mat: #E9E6DF; --ink: #151515; --grey: #5E5C57; --signal: #EF5714; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.5 "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  main { max-width: 1120px; margin: 0 auto; padding: 48px 24px 80px; }
+  h1 { font-size: clamp(40px, 7vw, 72px); line-height: 1; letter-spacing: -0.03em; margin: 0 0 12px -0.055em; } /* the l's side bearing, pulled back so its stem meets the column edge */
+  .lede { max-width: 34em; margin: 0 0 32px; color: var(--grey); }
+  .mat { background: var(--mat); padding: 48px; overflow: clip; } /* the canvas's spare room never scrolls the page */
+  .book { max-width: 920px; margin: 0 auto; }
+  #book:focus-visible { outline: none; } /* the ring goes on the mat instead */
+  .mat:has(.book:focus-visible) { outline: 2px solid var(--signal); outline-offset: 2px; }
+  .bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; margin-top: 20px; }
+  #prev { justify-self: start; } #next { justify-self: end; }
+  #prev, #next { min-width: 7.5em; } /* equal, so the counter sits on the book's centre */
+  .bar p { margin: 0; color: var(--grey); font-size: 15px; }
+  button { font: inherit; font-size: 15px; color: var(--ink); background: none; border: 1px solid var(--ink); padding: 10px 18px; min-height: 44px; cursor: pointer; }
+  button:hover:not([aria-disabled="true"]) { background: var(--ink); color: var(--paper); }
+  button[aria-disabled="true"] { color: #9A978F; border-color: #C9C6BE; cursor: default; }
+  button:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+  .count { font-variant-numeric: tabular-nums; }
+  a { color: inherit; }
+  footer { margin-top: 40px; color: var(--grey); font-size: 15px; }
+  @media (max-width: 599px) { main { padding: 32px 16px 64px; } .mat { padding: 24px 12px; margin: 0 -16px; }
+    .bar { grid-template-columns: 1fr 1fr; row-gap: 12px; } .bar p { grid-column: 1 / -1; grid-row: 1; text-align: center; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>leafturn</h1>
+  <p class="lede">A page turn that bends like paper and still behaves like a web page. Drag a corner, hover near one, press a page, or use the arrow keys.</p>
+  <div class="mat">
+    <div class="book" id="book" aria-label="leafturn demo book">
+      <img src="demo/pages/01.jpg" width="1200" height="1600" alt="Front cover: the words leaf turn in large white letters on orange, a black circle, and the line A small book about paper that bends.">
+      <img src="demo/pages/02.jpg" width="1200" height="1600" alt="Inside front cover: black with faint diagonal lines." loading="lazy">
+      <img src="demo/pages/03.jpg" width="1200" height="1600" alt="Page 1: 01, Grain. Paper has a direction, and bends easier along its fibres than across them." loading="lazy">
+      <img src="demo/pages/04.jpg" width="1200" height="1600" alt="Page 2: rows of fine wavy vertical lines, a few in orange, like the grain of a sheet." loading="lazy">
+      <img src="demo/pages/05.jpg" width="1200" height="1600" alt="Page 3: 02, Weight. A light sheet rolls tight; a cover turns in a wider arc." loading="lazy">
+      <img src="demo/pages/06.jpg" width="1200" height="1600" alt="Page 4: three arcs of growing size and weight, labelled 80, 170 and 300 gsm." loading="lazy">
+      <img src="demo/pages/07.jpg" width="1200" height="1600" alt="Page 5: 03, Fold. A lifted corner wraps round a cylinder along the fold and lies back over itself." loading="lazy">
+      <img src="demo/pages/08.jpg" width="1200" height="1600" alt="Page 6: a side view of a page rolling round a dashed circle of radius R, lying back over itself." loading="lazy">
+      <img src="demo/pages/09.jpg" width="1200" height="1600" alt="Page 7: 04, Rest. At rest the pages are plain images: zoomable, with alt text." loading="lazy">
+      <img src="demo/pages/10.jpg" width="1200" height="1600" alt="Page 8: colophon. Pages drawn as SVG by a script; words and shapes by Thomas Kramer, 2026." loading="lazy">
+      <img src="demo/pages/11.jpg" width="1200" height="1600" alt="Inside back cover: black with a faint circle." loading="lazy">
+      <img src="demo/pages/12.jpg" width="1200" height="1600" alt="Back cover: Turn me back, in white on orange, and github.com/Takramer/leafturn." loading="lazy">
+    </div>
+  </div>
+  <div class="bar">
+    <button type="button" id="prev" aria-disabled="true">Previous</button>
+    <p><span class="count" id="count" aria-hidden="true">Front cover</span></p>
+    <button type="button" id="next">Next</button>
+  </div>
+  <footer>MIT licence. Source, docs and numbers: <a href="https://github.com/Takramer/leafturn">github.com/Takramer/leafturn</a>.</footer>
+</main>
+<script type="module">
+  import { createBook } from './dist/leafturn.js'
+  // One set of names for the counter, the screen reader and the alt text: the folios printed on the pages.
+  const names = ['Front cover', 'Inside front cover', 'Page 1', 'Page 2', 'Page 3', 'Page 4', 'Page 5', 'Page 6', 'Page 7', 'Page 8', 'Inside back cover', 'Back cover']
+  const say = (p) => p.map((n) => names[n - 1]).join(' and ').replace(/^Page (\d+) and Page/, 'Pages $1 and')
+  const count = document.getElementById('count'), prev = document.getElementById('prev'), next = document.getElementById('next')
+  const book = createBook(document.getElementById('book'), {
+    margin: innerWidth < 600 ? 16 : 40, // stay on the mat
+    label: (p) => say(p),
+    onChange: (s) => {
+      count.textContent = s === 0 ? 'Front cover' : s === book.spreads - 1 ? 'Back cover' : say([2 * s, 2 * s + 1])
+      prev.setAttribute('aria-disabled', String(s === 0)); next.setAttribute('aria-disabled', String(s === book.spreads - 1))
+    },
+  })
+  prev.onclick = () => book.prev()
+  next.onclick = () => book.next()
+</script>
+</body>
+</html>
