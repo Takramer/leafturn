@@ -74,7 +74,7 @@ An odd page count gets a blank page at the end.
 | `go(spread)` | Jump to a spread at once. |
 | `spread` | The spread in view. `0` is the cover. |
 | `spreads` | How many spreads there are. |
-| `destroy()` | Remove listeners, the canvas and the live region. Your images stay. |
+| `destroy()` | Remove listeners, the canvas and the live region. Your images stay, back as plain children of the root. |
 
 Presses made during a turn queue up
 and play at twice the speed.
@@ -154,7 +154,7 @@ or its context is lost.
 | 768 | 1.5 ms | 3.4 ms | 1 |
 | 1440 | 1.6 ms | 3.6 ms | 1 |
 
-Bundle: 21.7 KB minified, 10 KB gzip.
+Bundle: 21.9 KB minified, 10 KB gzip.
 
 How I measured it (`npm run bench`):
 

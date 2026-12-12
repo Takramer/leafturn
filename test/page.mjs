@@ -14,7 +14,7 @@ const srv = http.createServer((q, r) => {
   if (u.pathname === '/book') {
     const n = +u.searchParams.get('n'), imgs = Array.from({ length: n }, (_, i) => `<img src="/demo/pages/${String(i % 12 + 1).padStart(2, '0')}.jpg" alt="Page ${i + 1}">`).join('')
     r.writeHead(200, { 'content-type': 'text/html' })
-    return r.end(`<!doctype html><body style="margin:0"><div id="book" aria-label="Test book" style="width:800px">${imgs}</div><script type="module">import { createBook } from '/dist/leafturn.js'; window.book = createBook(document.getElementById('book'))</script>`)
+    return r.end(`<!doctype html><body style="margin:0"><div id="book" aria-label="Test book" style="width:800px">${imgs}</div><script type="module">import { createBook } from '/dist/leafturn.js'; window.changes = []; window.book = createBook(document.getElementById('book'), { onChange: (s) => window.changes.push(s) })</script>`)
   }
   const f = path.join(root, decodeURIComponent(u.pathname))
   if (!f.startsWith(root) || !fs.existsSync(f) || !fs.statSync(f).isFile()) { r.writeHead(404); return r.end() }
@@ -46,6 +46,11 @@ try {
   assert.deepEqual(a, ['group', 'book', 0, 'polite', 7], 'role, roledescription, tabindex, live region, spreads')
   const s0 = await state(page)
   assert.deepEqual([s0.pages, s0.spread], [[1], 0], 'opens on the front cover alone')
+  // Loading, resizing and go() to the spread in view are not turns: onChange and the live region stay quiet.
+  const resize = async (w) => { await page.evaluate((w) => { document.getElementById('book').style.width = `${w}px` }, w); await page.waitForTimeout(200) }
+  await resize(600); await resize(800)
+  await page.evaluate(() => window.book.go(0))
+  assert.deepEqual(await page.evaluate(() => [window.changes, document.querySelector('.lt-live').textContent]), [[], ''], 'no onChange or announcement on load, resize or go(0)')
 
   // Arrows and Page Up/Down turn one leaf; Home and End jump to the covers. Only pages in view show.
   await page.focus('#book')
@@ -59,10 +64,15 @@ try {
   assert.deepEqual(await state(page), { pages: [1], live: 'Page 1 of 12', spread: 0 }, 'Home jumps to the front cover')
   await press(page, 'ArrowLeft', 300)
   assert.equal((await state(page)).spread, 0, 'no turn back past the front cover')
+  assert.deepEqual(await page.evaluate(() => window.changes), [1, 2, 6, 0], 'onChange once per spread change')
+  // A resize after a turn rewrites nothing a screen reader would hear.
+  await page.evaluate(() => { window.said = 0; new MutationObserver((m) => { window.said += m.length }).observe(document.querySelector('.lt-live'), { childList: true, characterData: true, subtree: true }) })
+  await resize(600); await resize(800)
+  assert.deepEqual(await page.evaluate(() => [window.said, window.changes.length]), [0, 4], 'resize leaves the live region and onChange alone')
 
-  // destroy() takes the canvas and live region away and leaves the images in the document.
-  const d = await page.evaluate(() => { window.book.destroy(); return [document.querySelectorAll('#book img').length, !!document.querySelector('.lt-gl'), !!document.querySelector('.lt-live')] })
-  assert.deepEqual(d, [12, false, false], 'destroy keeps the images and removes the rest')
+  // destroy() takes the canvas and live region away and leaves the images in the document, all on screen.
+  const d = await page.evaluate(() => { window.book.destroy(); const b = document.getElementById('book'), im = [...b.querySelectorAll('img')]; return [im.length, !!document.querySelector('.lt-gl'), !!document.querySelector('.lt-live'), !!document.querySelector('.lt-book, .lt-face'), im.filter((i) => i.parentElement === b && i.getBoundingClientRect().width > 0).length, b.getAttribute('role'), b.hasAttribute('tabindex')] })
+  assert.deepEqual(d, [12, false, false, false, 12, null, false], 'destroy keeps the images, visible and in place, and removes the rest')
   await page.close()
 
   // An odd page count gets a blank page at the end.
