@@ -290,7 +290,7 @@ export interface Book {
   readonly spread: number
   /** How many spreads there are. */
   readonly spreads: number
-  /** Remove listeners, the canvas and the live region. Your images stay. */
+  /** Remove listeners, the canvas and the live region. Your images stay, back as plain children of the root. */
   destroy(): void
 }
 
@@ -334,7 +334,8 @@ export function createBook(root: HTMLElement, options: BookOptions = {}): Book {
   const live = document.createElement('p'); live.className = 'lt-live'; live.setAttribute('aria-live', 'polite')
   bk.append(canvas, spine); root.append(bk, live)
   root.classList.add('lt')
-  if (!root.hasAttribute('tabindex')) root.tabIndex = 0
+  const addedTab = !root.hasAttribute('tabindex')
+  if (addedTab) root.tabIndex = 0
   root.setAttribute('role', 'group'); root.setAttribute('aria-roledescription', 'book')
 
   const last = items.length - 1, NL = items.length / 2 // pages, leaves
@@ -525,10 +526,14 @@ export function createBook(root: HTMLElement, options: BookOptions = {}): Book {
   // A hover peel or held fold put away at once; also cancels a lift still loading.
   const drop = () => { tok++; if (cur) end(false) }
 
+  // The live region and onChange speak only when the spread changes: not on load, resize or go(k).
+  let said = k
   const show = () => {
+    root.classList.toggle('lt-closed', cover && (k === 0 || k === NL))
+    if (k === said) return
+    said = k
     const p = [2 * k - 1, 2 * k].filter((i) => i >= 0 && i < total).map((i) => i + 1)
     live.textContent = label(p, total)
-    root.classList.toggle('lt-closed', cover && (k === 0 || k === NL))
     options.onChange?.(k)
   }
   const jump = (to: number) => {
@@ -727,8 +732,12 @@ export function createBook(root: HTMLElement, options: BookOptions = {}): Book {
       drop(); ac.abort(); ro.disconnect()
       gl = null
       canvas.getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext()
-      canvas.remove(); spine.remove(); live.remove()
+      // The images go back to being plain children of root, all visible; the faces, canvas and spine go.
+      // ponytail: they land where the book box was (after root's other children), not at their old spots.
+      bk.replaceWith(...imgs); live.remove()
       root.classList.remove('lt', 'lt-mv', 'lt-closed', 'lt-zoomed')
+      root.removeAttribute('role'); root.removeAttribute('aria-roledescription')
+      if (addedTab) root.removeAttribute('tabindex')
     },
   }
 }

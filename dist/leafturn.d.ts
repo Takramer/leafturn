@@ -53,7 +53,7 @@ export interface Book {
     readonly spread: number;
     /** How many spreads there are. */
     readonly spreads: number;
-    /** Remove listeners, the canvas and the live region. Your images stay. */
+    /** Remove listeners, the canvas and the live region. Your images stay, back as plain children of the root. */
     destroy(): void;
 }
 /**
