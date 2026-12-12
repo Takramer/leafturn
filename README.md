@@ -223,7 +223,7 @@ When the page lands, the drawing fades out over the image in 160 ms.
 ```sh
 npm install
 npm run build   # dist/leafturn.js and dist/leafturn.d.ts
-npm run check   # the maths, in Node
+npm run check   # dist is fresh, the README matches the code, the maths, the page in Chromium
 npm run bench   # the numbers above
 ```
 

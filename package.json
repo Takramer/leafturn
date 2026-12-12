@@ -19,7 +19,7 @@
   "sideEffects": false,
   "scripts": {
     "build": "esbuild src/leafturn.ts --bundle --format=esm --minify --target=es2020 --outfile=dist/leafturn.js --legal-comments=inline && tsc",
-    "check": "node test/check.mjs",
+    "check": "node test/claims.mjs && node test/check.mjs && node test/page.mjs",
     "bench": "node bench/bench.mjs"
   },
   "keywords": [
