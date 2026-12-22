@@ -17,9 +17,10 @@ const srv = http.createServer((q, r) => {
     return r.end(`<!doctype html><body style="margin:0"><div id="book" aria-label="Test book" style="width:800px">${imgs}</div><script type="module">import { createBook } from '/dist/leafturn.js'; window.changes = []; window.book = createBook(document.getElementById('book'), { onChange: (s) => window.changes.push(s) })</script>`)
   }
   const f = path.join(root, decodeURIComponent(u.pathname))
-  if (!f.startsWith(root) || !fs.existsSync(f) || !fs.statSync(f).isFile()) { r.writeHead(404); return r.end() }
+  if (!f.startsWith(root + path.sep) || !fs.existsSync(f) || !fs.statSync(f).isFile()) { r.writeHead(404); return r.end() }
   r.writeHead(200, { 'content-type': types[path.extname(f)] ?? 'application/octet-stream' }); fs.createReadStream(f).pipe(r)
-}).listen(0)
+}).listen(0, '127.0.0.1')
+await new Promise((r) => srv.once('listening', r))
 const base = `http://127.0.0.1:${srv.address().port}`
 const browser = await chromium.launch()
 const errors = []

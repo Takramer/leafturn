@@ -14,9 +14,10 @@ const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.jpg': 'image/jpeg', '.css': 'text/css' }
 const srv = http.createServer((q, r) => {
   const f = path.join(root, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html'))
-  if (!f.startsWith(root) || !fs.existsSync(f)) { r.writeHead(404); return r.end() }
+  if (!f.startsWith(root + path.sep) || !fs.existsSync(f)) { r.writeHead(404); return r.end() }
   r.writeHead(200, { 'content-type': types[path.extname(f)] ?? 'application/octet-stream' }); fs.createReadStream(f).pipe(r)
-}).listen(0)
+}).listen(0, '127.0.0.1')
+await new Promise((r) => srv.once('listening', r))
 const base = `http://127.0.0.1:${srv.address().port}/`
 const pct = (a, p) => { const s = [...a].sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(p * s.length))] }
 const med = (a) => pct(a, 0.5)
