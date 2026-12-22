@@ -27,14 +27,14 @@ so that anyone can use it.
 ## Install
 
 ```sh
-npm install leafturn
+npm install github:Takramer/leafturn#3dba0195ba5625cd89d913d7691d2208a7d892c3
 ```
 
 Or skip the install and import the file:
 
 ```html
 <script type="module">
-  import { createBook } from 'https://cdn.jsdelivr.net/npm/leafturn/dist/leafturn.js'
+  import { createBook } from 'https://cdn.jsdelivr.net/gh/Takramer/leafturn@3dba0195ba5625cd89d913d7691d2208a7d892c3/dist/leafturn.js'
 </script>
 ```
 
