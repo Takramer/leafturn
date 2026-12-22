@@ -10,9 +10,10 @@ const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.jpg': 'image/jpeg' }
 const srv = http.createServer((q, r) => {
   const f = path.join(root, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html'))
-  if (!f.startsWith(root) || !fs.existsSync(f)) { r.writeHead(404); return r.end() }
+  if (!f.startsWith(root + path.sep) || !fs.existsSync(f)) { r.writeHead(404); return r.end() }
   r.writeHead(200, { 'content-type': types[path.extname(f)] ?? 'application/octet-stream' }); fs.createReadStream(f).pipe(r)
-}).listen(0)
+}).listen(0, '127.0.0.1')
+await new Promise((r) => srv.once('listening', r))
 const dir = fs.mkdtempSync('/tmp/lt-gif-')
 const b = await chromium.launch({ args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] })
 const ctx = await b.newContext({ viewport: { width: 1100, height: 760 }, recordVideo: { dir, size: { width: 1100, height: 760 } } })
