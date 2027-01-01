@@ -244,4 +244,4 @@ The code here is my own, and so are the demo's words and shapes.
 
 ## License
 
-MIT, © 2026 Thomas Kramer. See [LICENSE](LICENSE).
+MIT, © 2026-2027 Thomas Kramer. See [LICENSE](LICENSE).

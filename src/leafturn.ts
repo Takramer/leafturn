@@ -1,6 +1,6 @@
 /*!
  * leafturn: a page turn that bends like paper and still behaves like a web page.
- * MIT License, (c) 2026 Thomas Kramer. https://github.com/Takramer/leafturn
+ * MIT License, (c) 2026-2027 Thomas Kramer. https://github.com/Takramer/leafturn
  *
  * Pages at rest are your own <img> elements. Only a page in motion is drawn, by WebGL2: a mesh of
  * the leaf wrapped round a cylinder lying on the fold line, so paper bends at any angle, with its
